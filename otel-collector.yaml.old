@@ -1,0 +1,45 @@
+apiVersion: opentelemetry.io/v1alpha1
+kind: OpenTelemetryCollector
+metadata:
+  name: cluster-collector
+  namespace: monitoring
+spec:
+  mode: deployment
+  config: |
+    # 1. 수신 설정 (Receivers)
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: "0.0.0.0:4317"
+          http:
+            endpoint: "0.0.0.0:4318"
+
+    # 2. 전송 설정 (Exporters)
+    exporters:
+      # 수집된 데이터를 상세 로그로 출력 (logging 대신 debug 사용)
+      debug:
+        verbosity: detailed
+      
+      # 메트릭 데이터를 Prometheus가 긁어갈 수 있도록 엔드포인트 노출
+      prometheus:
+        endpoint: "0.0.0.0:8889"
+      
+      # 트레이스 데이터를 Grafana Tempo로 전송
+      otlp/tempo:
+        endpoint: "tempo.monitoring.svc.cluster.local:4317"
+        tls:
+          insecure: true
+
+    # 3. 파이프라인 구성 (Service Pipelines)
+    service:
+      pipelines:
+        # 메트릭 파이프라인: Agent로부터 받아 로그로 찍고 Prometheus로 노출
+        metrics:
+          receivers: [otlp]
+          exporters: [debug, prometheus]
+        
+        # 트레이스 파이프라인: Agent로부터 받아 로그로 찍고 Tempo 저장소로 전송
+        traces:
+          receivers: [otlp]
+          exporters: [debug, otlp/tempo]

@@ -1,0 +1,17 @@
+# java-instrumentation.yaml
+apiVersion: opentelemetry.io/v1alpha1
+kind: Instrumentation
+metadata:
+  name: java-instrumentation
+  namespace: default
+spec:
+  exporter:
+    endpoint: http://cluster-collector-collector.monitoring.svc.cluster.local:4317
+  java:
+    image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:latest
+    # 핵심: Operator가 주입할 경로를 정확히 일치시킵니다.
+    env:
+      - name: CATALINA_OPTS
+        value: "-javaagent:/otel-auto-instrumentation-java/javaagent.jar"
+      - name: JAVA_TOOL_OPTIONS
+        value: "-javaagent:/otel-auto-instrumentation-java/javaagent.jar"

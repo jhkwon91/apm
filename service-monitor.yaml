@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: java-app-monitor
+  namespace: monitoring
+  labels:
+    release: prometheus  # Prometheus Operator가 인식하기 위한 필수 라벨
+spec:
+  selector:
+    matchLabels:
+      app: java-app      # Service 객체의 labels.app 값과 일치해야 함
+  namespaceSelector:
+    matchNames:
+      - default          # java-app 서비스가 실행 중인 네임스페이스
+  endpoints:
+  - port: metrics           # Service에 정의된 포트 이름
+    path: /metrics       # 메트릭 노출 경로
+    interval: 15s

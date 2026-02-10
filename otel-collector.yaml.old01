@@ -1,0 +1,29 @@
+# otel-collector.yaml (최신 v0.114.0 대응 버전)
+apiVersion: opentelemetry.io/v1alpha1
+kind: OpenTelemetryCollector
+metadata:
+  name: cluster-collector
+  namespace: monitoring
+spec:
+  mode: deployment
+  config: |
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+          http:
+    exporters:
+      # logging 대신 debug를 사용해야 합니다.
+      debug:
+        verbosity: detailed
+      prometheus:
+        endpoint: "0.0.0.0:8889"
+    service:
+      pipelines:
+        metrics:
+          receivers: [otlp]
+          # exporters 목록에서도 debug로 수정
+          exporters: [debug, prometheus]
+        traces:
+          receivers: [otlp]
+          exporters: [debug]

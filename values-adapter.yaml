@@ -1,0 +1,9 @@
+rules:
+  custom:
+    - seriesQuery: '{__name__=~"jvm_memory_used_bytes|jvm_gc_duration_seconds_sum|jvm_thread_count",namespace!="",pod!=""}'
+      resources:
+        overrides:
+          namespace: {resource: "namespace"}
+          pod: {resource: "pod"}
+      name: {matches: "^(.*)$", as: "$1"}
+      metricsQuery: 'sum(<<.Series>>{<<.LabelMatchers>>}) by (<<.GroupBy>>, container)'

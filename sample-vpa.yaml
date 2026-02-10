@@ -1,0 +1,35 @@
+# sample-vpa.yaml
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: sample-app-vpa
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: sample-app
+  updatePolicy:
+    updateMode: "Auto"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sample-app
+  template:
+    metadata:
+      labels:
+        app: sample-app
+    spec:
+      containers:
+      - name: main
+        # 가장 가볍고 아키텍처 호환성이 좋은 pause 이미지를 사용합니다.
+        image: registry.k8s.io/pause:3.9
+        resources:
+          requests:
+            cpu: 100m
+            memory: 50Mi

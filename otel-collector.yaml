@@ -1,0 +1,38 @@
+# otel-collector.yaml
+apiVersion: opentelemetry.io/v1alpha1
+kind: OpenTelemetryCollector
+metadata:
+  name: cluster-collector
+  namespace: monitoring
+spec:
+  mode: deployment
+  config: |
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: "0.0.0.0:4317"
+          http:
+            endpoint: "0.0.0.0:4318"
+
+    exporters:
+      debug:
+        verbosity: detailed
+      
+      prometheus:
+        endpoint: "0.0.0.0:8889"
+      
+      otlp/tempo:
+        endpoint: "tempo.monitoring.svc.cluster.local:4317"
+        tls:
+          insecure: true
+
+    service:
+      pipelines:
+        metrics:
+          receivers: [otlp]
+          exporters: [debug, prometheus]
+        
+        traces:
+          receivers: [otlp]
+          exporters: [debug, otlp/tempo]
